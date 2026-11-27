@@ -1,0 +1,4 @@
+tensor x: f32[2, 3]
+tensor w: f32[3 ,1]
+
+let y = x @ w
