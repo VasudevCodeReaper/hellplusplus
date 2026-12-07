@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151314">
+  <meta name="description" content="Download HELL++ v0.3, a small shape-checked tensor language. Train a neural network on your CPU from a .hell file.">
+  <title>HELL++ | A language for differentiable tensors</title>
+  <link rel="icon" href="assets/hellplusplus.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/hellplusplus.svg" alt="" width="36" height="36">
+        <span>HELL<span class="ember">++</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="docs.html">Docs</a>
+        <a href="#examples">Examples</a>
+        <a href="#downloads">Downloads</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="release-label">v0.3.0</span><span>Differentiable tensor language</span></p>
+        <h1 id="hero-title">Write tensors.<br><em>Train on your CPU.</em></h1>
+        <p class="intro">HELL++ checks matrix shapes before it runs. Write a model in a <code>.hell</code> file and train it with reverse-mode autodiff and gradient descent.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#downloads">Download HELL++</a>
+          <a class="button button-secondary" href="docs.html">Read the docs</a>
+        </div>
+        <p class="meta">Windows x64 · Apple silicon and Intel Macs · MIT licensed</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="tensor-figure" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" fill="none" stroke="#403338" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="warm" x2="1" y2="0">
+              <stop stop-color="#ff654e"/><stop offset="1" stop-color="#ffc17a"/>
+            </linearGradient>
+            <radialGradient id="halo">
+              <stop stop-color="#f2734d" stop-opacity=".19"/><stop offset="1" stop-color="#f2734d" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="1" y="1" width="398" height="278" rx="20" fill="#1c171a"/>
+          <rect x="1" y="1" width="398" height="278" rx="20" fill="url(#grid)" opacity=".6"/>
+          <ellipse cx="199" cy="132" rx="212" ry="172" fill="url(#halo)"/>
+          <g stroke="#724943" stroke-width="1.2" fill="none" opacity=".82">
+            <path d="M73 106 198 57 327 135M73 106 198 108 327 135M73 106 198 159 327 135M73 106 198 210 327 135"/>
+            <path d="M73 163 198 57M73 163 198 108M73 163 198 159M73 163 198 210"/>
+          </g>
+          <path d="M73 106 198 159 327 135M73 163 198 108 327 135" stroke="url(#warm)" fill="none" stroke-width="2"/>
+          <g fill="#221a1c" stroke="#ff836b" stroke-width="2">
+            <circle cx="73" cy="106" r="10"/><circle cx="73" cy="163" r="10"/>
+            <circle cx="198" cy="57" r="10"/><circle cx="198" cy="108" r="10"/>
+            <circle cx="198" cy="159" r="10"/><circle cx="198" cy="210" r="10"/>
+          </g>
+          <g fill="#ff836b"><circle cx="73" cy="106" r="3.5"/><circle cx="73" cy="163" r="3.5"/></g>
+          <g fill="#ffc17a"><circle cx="198" cy="108" r="3.5"/><circle cx="198" cy="159" r="3.5"/></g>
+          <circle cx="327" cy="135" r="14" fill="#ffc17a"/><circle cx="327" cy="135" r="4" fill="#23191a"/>
+          <g fill="#ddd0cf" font-family="Consolas, monospace" font-size="12" text-anchor="middle">
+            <text x="73" y="251">INPUT</text><text x="198" y="251">HIDDEN</text><text x="327" y="251">OUTPUT</text>
+          </g>
+        </svg>
+        <p>2 inputs · 4 hidden units · 1 prediction</p>
+      </div>
+    </section>
+
+    <section class="feature shell" id="examples" aria-labelledby="example-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Train an XOR network</p><h2 id="example-heading">Try a complete program.</h2></div>
+        <p>Read the model on the left and its output on the right. Run the included file to reproduce the result.</p>
+      </div>
+      <div class="example-grid">
+        <div class="code-panel">
+          <div class="panel-bar">
+            <span class="panel-label"><img src="assets/hellplusplus.svg" alt="" width="20" height="20"> xor_mlp.hell</span>
+            <button type="button" class="copy-button" data-copy="xor-program" hidden>Copy</button>
+          </div>
+          <pre><code id="xor-program" data-language="hell">tensor x: f32[4, 2] = [[0, 0], [0, 1], [1, 0], [1, 1]]
+tensor target: f32[4, 1] = [[0], [1], [1], [0]]
+
+parameter w1: f32[2, 4] = xavier
+parameter b1: f32[1, 4] = zeros
+parameter w2: f32[4, 1] = xavier
+parameter b2: f32[1, 1] = zeros
+
+let hidden = tanh(x @ w1 + b1)
+let prediction = hidden @ w2 + b2
+let loss = mse(prediction, target)
+
+train loss epochs 2000 lr 0.1
+print prediction</code></pre>
+        </div>
+        <div class="code-panel terminal">
+          <div class="panel-bar"><span class="panel-label">PowerShell</span></div>
+          <pre><code><span class="syntax-comment">PS&gt;</span> .\hellc.exe run .\examples\xor_mlp.hell
+HELL++ v0.3.0
+Initial loss: 1.000128
+Epoch 200/2000   loss: 0.004852
+Epoch 400/2000   loss: 0.000001
+...
+Epoch 2000/2000  loss: 0.000000
+
+prediction [4, 1]
+  [0.000001]
+  [0.999999]
+  [0.999999]
+  [0.000002]</code></pre>
+          <p class="terminal-note">Sample output from the Windows build. Loss is rounded to six decimal places.</p>
+        </div>
+      </div>
+      <div class="example-links">
+        <a class="text-link" href="docs.html#xor">Follow the XOR model line by line</a>
+        <a class="text-link" href="examples/xor_mlp.hell" download>Download xor_mlp.hell</a>
+      </div>
+    </section>
+
+    <section id="downloads" class="downloads" aria-labelledby="download-heading">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="eyebrow">Downloads</p><h2 id="download-heading">Run your first .hell file.</h2></div>
+          <p>Download the compiler for Windows or macOS. Install the VS Code extension for syntax highlighting and a play button.</p>
+        </div>
+        <div class="download-grid">
+          <article class="download-card">
+            <h3>Windows compiler</h3>
+            <p>Includes <code>hellc.exe</code>, the XOR network, and a matrix multiply example. Extract the ZIP before running the command.</p>
+            <div class="command-block">
+              <pre><code id="quickstart-command">.\hellc.exe run .\examples\xor_mlp.hell</code></pre>
+              <button type="button" class="copy-button" data-copy="quickstart-command" hidden>Copy</button>
+            </div>
+            <a class="button button-primary" href="downloads/hellplusplus-0.3.0-windows-x64.zip" download>Download Windows ZIP</a>
+            <p class="meta">x64 · CPU runtime · Unsigned executable</p>
+            <a class="text-link" href="downloads/SHA256SUMS.txt">SHA-256 checksums</a>
+          </article>
+          <article id="macos-download" class="download-card">
+            <h3>macOS compiler</h3>
+            <p>Under <strong>Apple menu → About This Mac</strong>, an Apple chip means Apple silicon. An Intel processor means Intel. Extract the archive and run the example in Terminal.</p>
+            <div class="command-block">
+              <pre><code id="macos-quickstart-command">./hellc run examples/xor_mlp.hell</code></pre>
+              <button type="button" class="copy-button" data-copy="macos-quickstart-command" hidden>Copy</button>
+            </div>
+            <div class="actions">
+              <a class="button button-secondary" href="downloads/hellplusplus-0.3.0-macos-arm64.tar.gz" download>Apple silicon</a>
+              <a class="button button-secondary" href="downloads/hellplusplus-0.3.0-macos-x86_64.tar.gz" download>Intel Mac</a>
+            </div>
+            <p class="meta">Targets macOS 11+ · Cross-compiled preview</p>
+            <a class="text-link" href="docs.html#macos">macOS setup instructions</a>
+          </article>
+          <article class="download-card download-card-editor">
+            <h3>HELL++ for VS Code</h3>
+            <p>Get syntax highlighting, matching brackets, and a play button for open <code>.hell</code> files.</p>
+            <ol class="compact-list">
+              <li>Install the VSIX from the Command Palette.</li>
+              <li>Use <strong>HELL++: Select Compiler</strong> to locate <code>hellc.exe</code> on Windows or <code>hellc</code> on macOS, or put the compiler on <code>PATH</code>.</li>
+              <li>Open a <code>.hell</code> file in a trusted folder and press the play button.</li>
+            </ol>
+            <a class="button button-secondary" href="downloads/hellplusplus-0.3.0.vsix" download>Download VS Code VSIX</a>
+            <p class="meta">Desktop VS Code 1.80+ · Requires the compiler</p>
+            <a class="text-link" href="docs.html#editor">VS Code setup instructions</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="index.html"><img src="assets/hellplusplus.svg" alt="" width="26" height="26"><span>HELL<span class="ember">++</span></span></a>
+      <p>v0.3.0 · MIT licensed</p>
+      <a href="docs.html">Language reference</a>
+    </div>
+  </footer>
+  <div id="copy-status" class="sr-only" role="status"></div>
+</body>
+</html>

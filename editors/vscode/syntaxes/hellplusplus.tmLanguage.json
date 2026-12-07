@@ -1,0 +1,26 @@
+{
+  "name": "HELL++",
+  "scopeName": "source.hellplusplus",
+  "patterns": [
+    { "name": "comment.line.number-sign.hellplusplus", "match": "#.*$" },
+    {
+      "match": "\\b(tensor|parameter|let)\\b(?:\\s+([A-Za-z_][A-Za-z_0-9]*))?",
+      "captures": {
+        "1": { "name": "storage.type.hellplusplus" },
+        "2": { "name": "variable.other.definition.hellplusplus" }
+      }
+    },
+    { "name": "keyword.control.hellplusplus", "match": "\\b(?:train|print|epochs|lr)\\b" },
+    { "name": "storage.type.numeric.hellplusplus", "match": "\\bf32\\b" },
+    { "name": "support.constant.initializer.hellplusplus", "match": "\\b(?:zeros|xavier)\\b" },
+    { "name": "support.function.hellplusplus", "match": "\\b(?:tanh|sum|mse)\\b(?=\\s*\\()" },
+    {
+      "name": "constant.numeric.hellplusplus",
+      "match": "(?<![A-Za-z_0-9])-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![A-Za-z_0-9])"
+    },
+    { "name": "keyword.operator.hellplusplus", "match": "[@+=]" },
+    { "name": "punctuation.section.brackets.begin.hellplusplus", "match": "[\\[(]" },
+    { "name": "punctuation.section.brackets.end.hellplusplus", "match": "[\\])]" },
+    { "name": "punctuation.separator.hellplusplus", "match": "[:,]" }
+  ]
+}

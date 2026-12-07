@@ -1,0 +1,79 @@
+{
+  "name": "hellplusplus",
+  "displayName": "HELL++ Language",
+  "description": "Run HELL++ files from VS Code with syntax highlighting and a .hell file icon.",
+  "version": "0.3.0",
+  "publisher": "hellplusplus",
+  "license": "MIT",
+  "icon": "images/hellplusplus.png",
+  "main": "./extension.js",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Syntax highlighting is available in any folder. Running a file requires a trusted workspace."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "hellplusplus",
+        "aliases": ["HELL++", "hellplusplus"],
+        "extensions": [".hell"],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./images/hellplusplus.svg",
+          "dark": "./images/hellplusplus.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "hellplusplus",
+        "scopeName": "source.hellplusplus",
+        "path": "./syntaxes/hellplusplus.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "hellplusplus.runFile",
+        "title": "Run File",
+        "category": "HELL++",
+        "icon": "$(play)",
+        "enablement": "resourceLangId == hellplusplus && resourceScheme == file && isWorkspaceTrusted"
+      },
+      {
+        "command": "hellplusplus.selectCompiler",
+        "title": "Select Compiler",
+        "category": "HELL++"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "hellplusplus.runFile",
+          "when": "resourceLangId == hellplusplus && resourceScheme == file && isWorkspaceTrusted",
+          "group": "navigation@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "hellplusplus.runFile",
+          "when": "resourceLangId == hellplusplus && resourceScheme == file"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "HELL++",
+      "properties": {
+        "hellplusplus.compilerPath": {
+          "type": "string",
+          "default": "hellc",
+          "scope": "machine",
+          "description": "The hellc executable on PATH, or the absolute path to hellc.exe."
+        }
+      }
+    }
+  }
+}

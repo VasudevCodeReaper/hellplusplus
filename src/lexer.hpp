@@ -18,7 +18,7 @@ private:
     void skip_whitespace();
 
     Token read_identifier_or_keyword();
-    Token read_integer();
+    Token read_number();
 
     std::string_view source_;
     std::size_t index_ = 0;

@@ -18,6 +18,10 @@ bool is_identifier_continue(char character) {
     return std::isalnum(value) || character == '_';
 }
 
+bool is_digit(char character) {
+    return std::isdigit(static_cast<unsigned char>(character)) != 0;
+}
+
 }
 
 Lexer::Lexer(std::string_view source)
@@ -56,6 +60,10 @@ void Lexer::skip_whitespace() {
             character == '\r' ||
             character == '\n') {
             advance();
+        } else if (character == '#') {
+            while (!at_end() && current() != '\n') {
+                advance();
+            }
         } else {
             return;
         }
@@ -76,25 +84,69 @@ Token Lexer::read_identifier_or_keyword() {
         return Token{TokenKind::KeywordTensor, text, start};
     }
 
+    if (text == "parameter") {
+        return Token{TokenKind::KeywordParameter, text, start};
+    }
+
     if (text == "let") {
         return Token{TokenKind::KeywordLet, text, start};
+    }
+
+    if (text == "train") {
+        return Token{TokenKind::KeywordTrain, text, start};
+    }
+
+    if (text == "print") {
+        return Token{TokenKind::KeywordPrint, text, start};
     }
 
     return Token{TokenKind::Identifier, text, start};
 }
 
-Token Lexer::read_integer() {
+Token Lexer::read_number() {
     const SourceLocation start = location_;
     const std::size_t start_index = index_;
+    TokenKind kind = TokenKind::Integer;
 
-    while (!at_end() &&
-           std::isdigit(static_cast<unsigned char>(current()))) {
+    if (current() == '-') {
         advance();
+        kind = TokenKind::Number;
+    }
+
+    const auto read_digits = [&]() {
+        if (at_end() || !is_digit(current())) {
+            throw std::runtime_error(
+                "expected digits in number at line " +
+                std::to_string(start.line) + ", column " +
+                std::to_string(start.column)
+            );
+        }
+
+        while (!at_end() && is_digit(current())) {
+            advance();
+        }
+    };
+
+    read_digits();
+
+    if (!at_end() && current() == '.') {
+        advance();
+        read_digits();
+        kind = TokenKind::Number;
+    }
+
+    if (!at_end() && (current() == 'e' || current() == 'E')) {
+        advance();
+        if (!at_end() && (current() == '+' || current() == '-')) {
+            advance();
+        }
+        read_digits();
+        kind = TokenKind::Number;
     }
 
     const std::string text(source_.substr(start_index, index_ - start_index));
 
-    return Token{TokenKind::Integer, text, start};
+    return Token{kind, text, start};
 }
 
 Token Lexer::next() {
@@ -112,8 +164,8 @@ Token Lexer::next() {
         return read_identifier_or_keyword();
     }
 
-    if (std::isdigit(static_cast<unsigned char>(character))) {
-        return read_integer();
+    if (is_digit(character) || character == '-') {
+        return read_number();
     }
 
     advance();
@@ -125,12 +177,18 @@ Token Lexer::next() {
             return Token{TokenKind::LeftBracket, "[", start};
         case ']':
             return Token{TokenKind::RightBracket, "]", start};
+        case '(':
+            return Token{TokenKind::LeftParen, "(", start};
+        case ')':
+            return Token{TokenKind::RightParen, ")", start};
         case ',':
             return Token{TokenKind::Comma, ",", start};
         case '=':
             return Token{TokenKind::Equal, "=", start};
         case '@':
             return Token{TokenKind::At, "@", start};
+        case '+':
+            return Token{TokenKind::Plus, "+", start};
         default:
             throw std::runtime_error(
                 "unexpected character '" + std::string(1, character) +

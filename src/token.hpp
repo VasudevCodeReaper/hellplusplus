@@ -9,16 +9,23 @@ enum class TokenKind {
 
     Identifier,
     Integer,
+    Number,
 
     KeywordTensor,
+    KeywordParameter,
     KeywordLet,
+    KeywordTrain,
+    KeywordPrint,
 
     Colon,
     LeftBracket,
     RightBracket,
+    LeftParen,
+    RightParen,
     Comma,
     Equal,
-    At
+    At,
+    Plus
 };
 
 

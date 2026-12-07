@@ -1,0 +1,17 @@
+# Each row is one XOR example. The targets are in the same order.
+tensor x: f32[4, 2] = [[0, 0], [0, 1], [1, 0], [1, 1]]
+tensor target: f32[4, 1] = [[0], [1], [1], [0]]
+
+parameter w1: f32[2, 4] = xavier
+parameter b1: f32[1, 4] = zeros
+parameter w2: f32[4, 1] = xavier
+parameter b2: f32[1, 1] = zeros
+
+let hidden = tanh(x @ w1 + b1)
+let prediction = hidden @ w2 + b2
+let loss = mse(prediction, target)
+
+train loss epochs 2000 lr 0.1
+
+print prediction
+print target

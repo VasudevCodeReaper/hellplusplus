@@ -1,0 +1,4 @@
+4895a0d47aa816fadc621a893a8dbcf3d83c9b3ee20f4242065d07cfa0b07b08  hellplusplus-0.3.0-windows-x64.zip
+cd4a201e4e341705ca441c2be871349e46f3ca1f2acfefed8fd1cf03f3590bc1  hellplusplus-0.3.0.vsix
+a12bdebafba6da2e367a2ce600a17cb27831d6b17a087ddf6547294a4072c368  hellplusplus-0.3.0-macos-arm64.tar.gz
+618765e61de84d9c53fbe1ee27232433b23b182b86b252a753b283df67cb2089  hellplusplus-0.3.0-macos-x86_64.tar.gz
