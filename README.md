@@ -1,80 +1,92 @@
-# HELL++ v0.3
+# HELL++
 
-HELL++ is a small, statically typed language for differentiable tensor programs. It checks matrix shapes before execution, lowers expressions to typed IR, and runs forward and backward passes on the CPU. The default build uses C++17 and CMake with no ML framework dependency.
+A small language for writing neural networks. It checks every matrix shape before anything runs, works out the gradients by itself, and trains on your CPU. Written from scratch in 2,000 lines of C++17, using nothing but the standard library.
 
-## Website and downloads
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/VasudevCodeReaper/hellplusplus/main/docs/img/flame.png">
+  <img src="docs/img/flame.webp" width="100%" alt="A HELL++ program of 14 statements next to the picture that its network draws. Over 40,000 rounds of training, a random glow turns into a flame.">
+</picture>
 
-The static site and its Vercel configuration live in `website/`.
+<sub>A real run: [flame.hell](examples/flame.hell) trains a network of 697 numbers to draw a fire. It takes a minute on one CPU core.</sub>
 
-[Project website](https://hellplusplus.vercel.app/) · [Language reference](https://hellplusplus.vercel.app/docs) · [Downloads](https://hellplusplus.vercel.app/#downloads)
+**[Download for Windows or macOS](https://hellplusplus.vercel.app/#downloads)** · [Language docs](https://hellplusplus.vercel.app/docs) · [Walkthrough](docs/v0.3-walkthrough.md)
 
-## Train the XOR MLP
+## Your first network
 
-From the project folder in PowerShell, with GCC, Ninja, and CMake 3.20 or newer, run the following.
+XOR: the answer is 1 when exactly one of the two inputs is 1.
 
-```powershell
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+```
+tensor x: f32[4, 2] = [[0, 0], [0, 1], [1, 0], [1, 1]]
+tensor target: f32[4, 1] = [[0], [1], [1], [0]]
+
+parameter w1: f32[2, 4] = xavier
+parameter b1: f32[1, 4] = zeros
+parameter w2: f32[4, 1] = xavier
+parameter b2: f32[1, 1] = zeros
+
+let hidden = tanh(x @ w1 + b1)
+let prediction = hidden @ w2 + b2
+let loss = mse(prediction, target)
+
+train loss epochs 2000 lr 0.1
+print prediction
+```
+
+`@` multiplies matrices, a `parameter` is a matrix that may change, and `train` changes them until the loss is small:
+
+```console
+$ hellc run examples/xor_mlp.hell
+Initial loss: 1.000128
+Epoch 200/2000  loss: 0.004852
+Epoch 400/2000  loss: 0.000001
+...
+prediction [4, 1]
+  [0.000001]
+  [0.999999]
+  [0.999999]
+  [0.000002]
+```
+
+## Wrong shapes never run
+
+```console
+$ hellc examples/bad_matmul.hell
+error: cannot multiply tensor<f32>[2, 3] by tensor<f32>[5, 1]: inner dimensions 3 and 5 differ at line 4, column 11
+```
+
+## From text to gradients
+
+The compiler reads the program, gives every expression a type, and lowers it to a short list of instructions. This is the whole XOR network:
+
+```console
+$ hellc --ir examples/xor_mlp.hell
+  %0 = matmul @x, @w1 : tensor<f32>[4, 4]
+  %1 = add %0, @b1 : tensor<f32>[4, 4]
+  %2 = tanh %1 : tensor<f32>[4, 4]
+  %3 = matmul %2, @w2 : tensor<f32>[4, 1]
+  %4 = add %3, @b2 : tensor<f32>[4, 1]
+  %5 = mse %4, @target : tensor<f32>[1, 1]
+```
+
+The runtime follows the list down to get the values, then back up to get the gradients. The [walkthrough](docs/v0.3-walkthrough.md) explains every step and every C++ file.
+
+## Build it
+
+You need CMake 3.20 and a C++17 compiler.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
-.\build\hellc.exe run .\examples\xor_mlp.hell
+./build/hellc run examples/xor_mlp.hell
+ctest --test-dir build
 ```
 
-The example trains a 2 → 4 → 1 network on the four XOR rows. The verified run started at a loss of 1.000128 and finished below 0.000001. The predictions round to 0, 1, 1, 0 in the same row order as the targets.
+With GCC and Ninja on Windows, add `-G Ninja` to the first line and run `.\build\hellc.exe`. [More on building](docs/building.md): OpenBLAS for big matrices, and Mac binaries made on any computer.
 
-```powershell
-# See the typed instructions and shapes.
-.\build\hellc.exe --ir .\examples\xor_mlp.hell
+There is also a [VS Code extension](https://hellplusplus.vercel.app/#downloads) with colours and a play button.
 
-# Run one matrix multiply. Expect 17 and 39.
-.\build\hellc.exe run .\examples\matmul_cpu.hell
+## Limits
 
-# Run the compiler, runtime, and gradient tests.
-ctest --test-dir build -C Release --output-on-failure
-```
+Matrices are two-dimensional and hold `f32`. The operations are `@`, `+`, `tanh`, `sum` and `mse`. Training is plain gradient descent on all the data at once, and trained weights can be printed but not saved.
 
-On Linux and macOS, use `./build/hellc` and forward slashes for the example paths.
-
-## Run on macOS
-
-Choose Apple silicon or Intel on the [downloads page](https://hellplusplus.vercel.app/#downloads). Both archives target macOS 11 or newer. Extract the archive, open Terminal in the extracted folder, and run:
-
-```sh
-./hellc run examples/xor_mlp.hell
-```
-
-The archives are cross-built with Zig 0.15.2, which supplies libc++ for the build. From this repository, the same toolchain can build either binary. In zsh or Bash, set `hell_target` to `aarch64-macos.11.0` for Apple silicon or `x86_64-macos.11.0` for Intel.
-
-```sh
-hell_target=aarch64-macos.11.0
-zig c++ -target "$hell_target" -std=c++17 -O2 -DNDEBUG -ffp-contract=off \
-  '-DHELL_VERSION="0.3.0"' \
-  src/main.cpp src/lexer.cpp src/parser.cpp src/checker.cpp src/ir.cpp \
-  src/tensor.cpp src/runtime.cpp -o hellc
-./hellc run examples/xor_mlp.hell
-```
-
-## Run a .hell file from any folder
-
-Once `hellc` is on your Windows user `PATH`, open a new PowerShell window in the folder containing your program. You can run it without a CMake project.
-
-```powershell
-hellc run .\model.hell
-hellc --ir .\model.hell
-```
-
-`run` reads, checks, and executes the file. `--ir` stops after showing the typed instructions. See the [Windows setup in the walkthrough](docs/v0.3-walkthrough.md#run-from-any-folder-on-windows) to install `hellc` on another computer or refresh it after changing the compiler.
-
-## Run in VS Code
-
-Install the HELL++ VSIX with **Extensions: Install from VSIX**. Open a `.hell` file in a trusted folder and use the play button in the upper-right corner of the editor. **HELL++: Run File** is also available in the Command Palette. The extension saves the file and runs `hellc run` in the integrated terminal.
-
-Use **HELL++: Select Compiler** to choose `hellc.exe` on Windows or `hellc` on macOS after extracting the portable archive. If `hellc` is on your `PATH`, you can run without selecting it.
-
-## What each version added
-
-| Version | Feature |
-| --- | --- |
-| v0.1 | Tokenizer, parser, AST, shape checking for `@`, and typed IR |
-| v0.2 | Real `f32` matrix values, CPU execution, and `print` |
-| v0.3 | Trainable parameters, one-row bias addition, `tanh`, scalar losses, reverse-mode autodiff, and gradient descent |
-
-[Read the v0.3 walkthrough](docs/v0.3-walkthrough.md) for the full language reference, the XOR code explained line by line, the C++ file map, and the OpenBLAS build option.
+[MIT licence](LICENSE)
